@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Warmly — 與毛孩同在</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&family=Noto+Serif+TC:wght@300;400&display=swap" rel="stylesheet">
+<style>
+/* ============================================
+   WARMLY — 暖色主題樣式表
+   色系：奶油、赤陶、琥珀、暖棕
+   ============================================ */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --cream:       #FBF5EE;
+  --cream-mid:   #F2E8D9;
+  --cream-dark:  #E8D9C4;
+  --peach:       #FADADD;
+  --terra:       #C67B5C;
+  --terra-light: #F0C4B0;
+  --terra-dark:  #A05840;
+  --amber:       #D4975A;
+  --amber-light: #F5DDB8;
+  --amber-dark:  #A0703A;
+  --brown:       #7A5C3E;
+  --brown-dark:  #4A3828;
+  --ink:         #2E2018;
+  --ink-soft:    #6A5040;
+  --ink-hint:    #A89080;
+  --warm-white:  #FFFAF5;
+  --gold:        #D4A853;
+  --blush:       #E8B4B0;
+  --sage-warm:   #C8B89A;
+  --r-md:        12px;
+  --r-lg:        18px;
+  --r-xl:        24px;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: linear-gradient(135deg, #F2E0CC 0%, #EDD5BE 50%, #F5E8D8 100%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 24px 16px 40px;
+}
+
+/* ========== PHONE SHELL ========== */
+.phone {
+  width: 390px;
+  min-height: 844px;
+  background: var(--cream);
+  border-radius: 44px;
+  box-shadow:
+    0 48px 96px rgba(100,60,30,0.28),
+    0 0 0 1.5px rgba(100,60,30,0.14),
+    inset 0 1px 0 rgba(255,255,255,0.7);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 28px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  flex-shrink: 0;
+}
+
+/* ========== SCREENS ========== */
+.screen {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+.screen.active { display: flex; }
+
+/* ========== PET SELECT SCREEN ========== */
+.petselect-bg {
+  flex: 1;
+  overflow-y: auto;
+  background: linear-gradient(170deg, #F5E6D8 0%, #FAEADE 55%, #F5E6D8 100%);
+  padding: 28px 24px 40px;
+  position: relative;
+  scrollbar-width: none;
+}
+.petselect-bg::-webkit-scrollbar { display: none; }
+
+.petselect-glow {
+  position: absolute;
+  width: 280px; height: 280px;
+  background: radial-gradient(circle, rgba(255,180,120,0.35) 0%, transparent 70%);
+  top: -60px; right: -60px;
+  pointer-events: none;
+}
+
+.petselect-header { text-align: center; margin-bottom: 28px; position: relative; z-index: 1; }
+.ps-tag {
+  display: inline-block;
+  background: rgba(255,255,255,0.7);
+  border: 1px solid rgba(220,160,100,0.35);
+  border-radius: 20px;
+  padding: 5px 16px;
+  font-size: 11px;
+  color: #A07050;
+  margin-bottom: 14px;
+  letter-spacing: 0.8px;
+}
+.petselect-header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  color: #5A3820;
+  margin-bottom: 6px;
+}
+.petselect-header p { font-size: 13px; color: #A08060; font-weight: 300; }
+
+.pet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 22px;
+  position: relative; z-index: 1;
+}
+
+.pet-option {
+  background: rgba(255,255,255,0.65);
+  border: 1.5px solid rgba(220,160,100,0.3);
+  border-radius: var(--r-lg);
+  padding: 18px 12px 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.pet-option:hover { background: rgba(255,255,255,0.9); transform: translateY(-2px); }
+.pet-option.selected {
+  background: rgba(255,220,180,0.7);
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgba(212,151,90,0.2);
+}
+
+.pet-preview {
+  width: 80px; height: 80px;
+  margin: 0 auto 10px;
+  border-radius: var(--r-md);
+  background: rgba(255,255,255,0.5);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.pet-preview canvas { display: block; }
+.pet-option-name { font-size: 14px; font-weight: 500; color: #5A3820; margin-bottom: 2px; }
+.pet-option-trait { font-size: 11px; color: #A08060; font-weight: 300; }
+
+.acc-section { position: relative; z-index: 1; margin-bottom: 20px; }
+.acc-title { font-size: 13px; color: #A08060; margin-bottom: 12px; font-weight: 300; }
+.acc-row { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+.acc-row::-webkit-scrollbar { display: none; }
+
+.acc-item {
+  flex-shrink: 0;
+  width: 56px;
+  background: rgba(255,255,255,0.65);
+  border: 1.5px solid rgba(220,160,100,0.3);
+  border-radius: var(--r-md);
+  padding: 10px 6px 7px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.acc-item:hover { background: rgba(255,255,255,0.9); }
+.acc-item.active {
+  background: rgba(255,210,160,0.8);
+  border-color: var(--amber);
+}
+.acc-icon { font-size: 20px; margin-bottom: 4px; display: block; }
+.acc-label { font-size: 10px; color: #A08060; }
+
+.pet-name-row {
+  margin-bottom: 20px;
+  position: relative; z-index: 1;
+}
+.pet-name-input {
+  width: 100%;
+  background: rgba(255,255,255,0.75);
+  border: 1.5px solid rgba(220,160,100,0.4);
+  border-radius: var(--r-lg);
+  padding: 14px 18px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  color: #5A3820;
+  outline: none;
+  text-align: center;
+  letter-spacing: 0.5px;
+  transition: border-color 0.2s;
+}
+.pet-name-input::placeholder { color: #C0A080; }
+.pet-name-input:focus { border-color: var(--amber); }
+
+.btn-warm {
+  width: 100%;
+  background: linear-gradient(135deg, var(--terra), var(--amber-dark));
+  color: #fff;
+  border: none;
+  border-radius: var(--r-lg);
+  padding: 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative; z-index: 1;
+  letter-spacing: 0.3px;
+  box-shadow: 0 6px 20px rgba(198,123,92,0.35);
+}
+.btn-warm:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(198,123,92,0.45); }
+.btn-warm:active { transform: scale(0.97); }
+
+.btn-outline-warm {
+  background: transparent;
+  border: 1.5px solid var(--cream-dark);
+  border-radius: var(--r-lg);
+  padding: 11px 20px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--brown);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 500;
+}
+.btn-outline-warm:hover { background: var(--cream-mid); border-color: var(--terra-light); }
+
+/* ========== TASK SCREEN ========== */
+.task-bg {
+  flex: 1;
+  background: linear-gradient(160deg, #FDE8D4 0%, #FAEADA 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 36px 24px 32px;
+  position: relative;
+  overflow: hidden;
+}
+.task-bg::before {
+  content: '';
+  position: absolute;
+  width: 260px; height: 260px;
+  background: radial-gradient(circle, rgba(255,180,100,0.25) 0%, transparent 70%);
+  top: -60px; right: -60px;
+  pointer-events: none;
+}
+
+.task-header { text-align: center; margin-bottom: 28px; position: relative; z-index: 1; }
+.date-chip {
+  display: inline-block;
+  background: rgba(255,255,255,0.7);
+  border: 1px solid rgba(220,160,100,0.4);
+  border-radius: 20px;
+  padding: 5px 16px;
+  font-size: 11px;
+  color: #A07050;
+  margin-bottom: 14px;
+  letter-spacing: 0.5px;
+}
+.task-header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  color: #5A3820;
+  margin-bottom: 6px;
+}
+.task-header p { font-size: 13px; color: #A08060; font-weight: 300; }
+
+.task-card {
+  background: var(--warm-white);
+  border-radius: var(--r-xl);
+  padding: 26px 22px;
+  width: 100%;
+  position: relative; z-index: 1;
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.task-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--amber-light);
+  color: var(--amber-dark);
+  border-radius: var(--r-md);
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 500;
+  margin-bottom: 14px;
+  letter-spacing: 0.3px;
+}
+.task-type-badge .dot {
+  width: 5px; height: 5px;
+  background: var(--amber-dark);
+  border-radius: 50%;
+}
+
+.task-card h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  color: var(--ink);
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+.task-desc {
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.65;
+  margin-bottom: 20px;
+  font-weight: 300;
+}
+
+.task-input-area {
+  width: 100%;
+  min-height: 96px;
+  border: 1.5px solid var(--cream-dark);
+  border-radius: var(--r-md);
+  padding: 13px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--cream);
+  resize: none;
+  outline: none;
+  margin-bottom: 14px;
+  transition: border-color 0.2s;
+}
+.task-input-area:focus { border-color: var(--terra); }
+.task-input-area::placeholder { color: var(--ink-hint); }
+
+.task-photo-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--cream);
+  border: 1.5px dashed var(--terra-light);
+  border-radius: var(--r-md);
+  padding: 13px 16px;
+  cursor: pointer;
+  margin-bottom: 14px;
+  color: var(--terra-dark);
+  font-size: 13px;
+  font-weight: 500;
+  width: 100%;
+  transition: background 0.2s;
+}
+.task-photo-btn:hover { background: var(--terra-light); border-color: var(--terra); }
+.task-photo-icon {
+  width: 36px; height: 36px;
+  background: var(--terra-light);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.task-btn-complete {
+  width: 100%;
+  background: linear-gradient(135deg, var(--terra), var(--amber-dark));
+  color: #fff;
+  border: none;
+  border-radius: var(--r-md);
+  padding: 15px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 14px rgba(198,123,92,0.3);
+}
+.task-btn-complete:hover { opacity: 0.9; }
+.task-btn-complete:active { transform: scale(0.97); }
+
+.task-shuffle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  color: #B09070;
+  font-size: 12px;
+  cursor: pointer;
+  position: relative; z-index: 1;
+  transition: color 0.2s;
+}
+.task-shuffle:hover { color: #7A5030; }
+
+.photo-preview-area {
+  width: 100%;
+  height: 130px;
+  background: linear-gradient(135deg, var(--terra-light), var(--amber-light));
+  border-radius: var(--r-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  margin-bottom: 14px;
+  position: relative;
+}
+.photo-preview-area::after {
+  content: '✓ 照片已新增';
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255,255,255,0.85);
+  border-radius: 8px;
+  padding: 3px 12px;
+  font-size: 11px;
+  color: var(--terra-dark);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+}
+
+.gratitude-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--cream-dark);
+}
+.gratitude-num {
+  width: 24px; height: 24px;
+  background: var(--amber-light);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--amber-dark);
+  flex-shrink: 0;
+}
+.gratitude-item input {
+  flex: 1;
+  border: none; outline: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--ink);
+  background: transparent;
+}
+.gratitude-item input::placeholder { color: var(--ink-hint); }
+
+/* ========== HOME SCREEN ========== */
+.home-scroll { flex: 1; overflow-y: auto; scrollbar-width: none; }
+.home-scroll::-webkit-scrollbar { display: none; }
+
+.home-header {
+  padding: 18px 24px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.greeting { display: flex; flex-direction: column; gap: 2px; }
+.greeting span:first-child {
+  font-size: 12px;
+  color: var(--ink-hint);
+  font-weight: 300;
+}
+#home-greeting-main {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  color: var(--ink);
+}
+#home-greeting-main b { font-weight: 600; color: var(--terra); }
+
+.notif-btn {
+  width: 40px; height: 40px;
+  background: var(--warm-white);
+  border: 1px solid var(--cream-dark);
+  border-radius: var(--r-md);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  position: relative;
+}
+.notif-dot {
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 7px; height: 7px;
+  background: var(--terra);
+  border-radius: 50%;
+  border: 1.5px solid var(--cream);
+}
+
+.streak-bar {
+  margin: 14px 24px;
+  background: var(--warm-white);
+  border: 1px solid var(--cream-dark);
+  border-radius: var(--r-lg);
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.streak-icon {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--gold), var(--amber));
+  border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.streak-num { font-size: 16px; font-weight: 500; color: var(--ink); }
+.streak-label { font-size: 11px; color: var(--ink-hint); font-weight: 300; margin-top: 1px; }
+.streak-dots { display: flex; gap: 5px; margin-left: auto; }
+.streak-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cream-dark); }
+.streak-dot.done { background: var(--gold); }
+
+/* PET ROOM */
+.pet-room {
+  margin: 0 24px;
+  border-radius: var(--r-xl);
+  padding: 22px 22px 0;
+  position: relative;
+  overflow: hidden;
+  min-height: 250px;
+  background: linear-gradient(170deg, #FAEADA 0%, #F5E0C8 55%, #FAEADA 100%);
+}
+.room-glow {
+  position: absolute;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(255,180,100,0.3) 0%, transparent 70%);
+  top: -40px; right: -30px;
+  pointer-events: none;
+}
+.room-label {
+  font-family: 'Playfair Display', serif;
+  font-size: 12px;
+  font-style: italic;
+  color: #B09070;
+  margin-bottom: 2px;
+  position: relative; z-index: 2;
+}
+.room-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  color: #5A3820;
+  position: relative; z-index: 2;
+  margin-bottom: 2px;
+}
+.room-stage {
+  font-size: 11px;
+  color: #B09070;
+  position: relative; z-index: 2;
+  margin-bottom: 10px;
+}
+
+.pet-stage-area {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: 185px;
+  z-index: 2;
+}
+.room-shelf {
+  position: absolute;
+  bottom: 55px; left: 0; right: 0;
+  height: 12px;
+  background: linear-gradient(to bottom, #6A4830, #5A3820);
+  border-radius: 4px 4px 0 0;
+}
+.room-rug {
+  position: absolute;
+  bottom: 0; left: 20px; right: 20px;
+  height: 30px;
+  background: repeating-linear-gradient(90deg, #8A5A3A 0px, #8A5A3A 6px, #A07050 6px, #A07050 12px);
+  border-radius: 8px 8px 0 0;
+  opacity: 0.7;
+}
+
+.pet-canvas-main {
+  position: relative;
+  margin-bottom: 28px;
+  animation: petbob 3s ease-in-out infinite;
+}
+@keyframes petbob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+.xp-row {
+  display: flex; align-items: center; gap: 10px;
+  margin: 12px 24px 0;
+}
+.xp-label { font-size: 11px; color: var(--ink-hint); white-space: nowrap; }
+.xp-track {
+  flex: 1; height: 6px;
+  background: var(--cream-dark);
+  border-radius: 3px; overflow: hidden;
+}
+.xp-fill {
+  height: 100%;
+  width: 63%;
+  background: linear-gradient(90deg, var(--terra-light), var(--terra));
+  border-radius: 3px;
+  transition: width 0.8s ease;
+}
+.xp-val { font-size: 11px; color: var(--ink-hint); }
+
+.customize-row {
+  display: flex;
+  justify-content: center;
+  padding: 12px 24px 4px;
+}
+
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  color: var(--ink);
+  padding: 14px 24px 10px;
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  padding: 0 24px;
+}
+.quick-item {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 6px;
+  cursor: pointer;
+}
+.quick-icon {
+  width: 56px; height: 56px;
+  border-radius: 17px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  transition: transform 0.15s;
+}
+.quick-icon:hover { transform: scale(1.07); }
+.qi-1 { background: var(--terra-light); }
+.qi-2 { background: var(--amber-light); }
+.qi-3 { background: #D8E8C8; }
+.qi-4 { background: var(--peach); }
+.quick-item span { font-size: 11px; color: var(--ink-soft); text-align: center; line-height: 1.3; }
+
+.memory-row {
+  display: flex; gap: 10px;
+  padding: 4px 24px 20px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.memory-row::-webkit-scrollbar { display: none; }
+.memory-card {
+  flex-shrink: 0; width: 108px;
+  border-radius: 16px; overflow: hidden;
+  cursor: pointer; position: relative;
+  transition: transform 0.15s;
+}
+.memory-card:hover { transform: translateY(-3px); }
+.memory-color {
+  width: 108px; height: 128px;
+  display: flex; align-items: flex-end;
+  padding: 10px;
+  font-family: 'Noto Serif TC', serif;
+  font-size: 11px; color: rgba(255,255,255,0.92);
+  line-height: 1.45; font-weight: 300;
+}
+.mc-1 { background: linear-gradient(135deg, #C8785A, #A05038); }
+.mc-2 { background: linear-gradient(135deg, #D4975A, #A07038); }
+.mc-3 { background: linear-gradient(135deg, #B09070, #806040); }
+.mc-4 { background: linear-gradient(135deg, #C87870, #A05048); }
+.mc-5 { background: linear-gradient(135deg, #907868, #604838); }
+.memory-date {
+  position: absolute; top: 8px; left: 8px;
+  background: rgba(0,0,0,0.3); border-radius: 5px;
+  padding: 2px 7px; font-size: 10px; color: rgba(255,255,255,0.88);
+}
+
+/* ========== JOURNAL SCREEN ========== */
+.journal-header {
+  background: linear-gradient(135deg, var(--brown-dark), var(--brown));
+  padding: 20px 24px 28px;
+  position: relative; overflow: hidden;
+}
+.journal-header::after {
+  content: '';
+  position: absolute;
+  bottom: -20px; left: 0; right: 0;
+  height: 40px;
+  background: var(--cream);
+  border-radius: 20px 20px 0 0;
+}
+.journal-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; color: #fff; margin-top: 8px;
+}
+.journal-header p { font-size: 13px; color: rgba(255,255,255,0.55); margin-top: 4px; font-weight: 300; }
+
+.month-tabs {
+  display: flex; gap: 8px;
+  padding: 12px 24px 0;
+  overflow-x: auto; scrollbar-width: none;
+}
+.month-tabs::-webkit-scrollbar { display: none; }
+.month-tab {
+  flex-shrink: 0;
+  padding: 7px 16px; border-radius: 20px;
+  font-size: 12px; cursor: pointer;
+  border: 1.5px solid transparent;
+  background: var(--warm-white);
+  color: var(--ink-soft);
+  transition: all 0.2s;
+}
+.month-tab.active { background: var(--brown); color: #fff; }
+.month-tab:hover:not(.active) { border-color: var(--terra-light); }
+
+.journal-entries {
+  padding: 14px 24px 80px;
+  display: flex; flex-direction: column; gap: 12px;
+  overflow-y: auto; flex: 1;
+  scrollbar-width: none;
+}
+.journal-entries::-webkit-scrollbar { display: none; }
+
+.journal-entry {
+  background: var(--warm-white);
+  border-radius: 18px; overflow: hidden;
+  border: 1px solid var(--cream-dark);
+  cursor: pointer; transition: transform 0.15s;
+}
+.journal-entry:hover { transform: translateY(-2px); }
+
+.je-strip { height: 4px; }
+.jc-1 { background: var(--terra); }
+.jc-2 { background: var(--amber); }
+.jc-3 { background: var(--gold); }
+.jc-4 { background: var(--blush); }
+
+.je-body { padding: 14px; }
+.je-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+.je-date { font-size: 11px; color: var(--ink-hint); font-weight: 300; }
+.je-tag { font-size: 10px; padding: 3px 9px; border-radius: 7px; background: var(--cream); color: var(--ink-soft); }
+.je-text {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 13px; color: var(--ink);
+  line-height: 1.7; margin-bottom: 9px; font-weight: 300;
+}
+.je-footer { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--ink-hint); }
+.mood-chip {
+  display: flex; align-items: center; gap: 4px;
+  background: var(--cream); border-radius: 7px;
+  padding: 3px 8px; font-size: 11px; color: var(--ink-soft);
+}
+
+/* ========== MAP SCREEN ========== */
+.map-header { padding: 18px 24px 14px; }
+.map-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px; color: var(--ink); margin-bottom: 3px;
+}
+.map-header p { font-size: 13px; color: var(--ink-hint); font-weight: 300; }
+
+.map-search {
+  margin: 0 24px 14px;
+  display: flex; align-items: center; gap: 10px;
+  background: var(--warm-white);
+  border: 1.5px solid var(--cream-dark);
+  border-radius: var(--r-md); padding: 10px 14px;
+}
+.map-search input {
+  border: none; outline: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; color: var(--ink); background: transparent; flex: 1;
+}
+.map-search input::placeholder { color: var(--ink-hint); }
+
+.map-canvas {
+  margin: 0 24px;
+  height: 240px; border-radius: 20px;
+  overflow: hidden; flex-shrink: 0;
+}
+
+.map-filter-row {
+  display: flex; gap: 8px;
+  padding: 12px 24px; overflow-x: auto; scrollbar-width: none;
+  flex-shrink: 0;
+}
+.map-filter-row::-webkit-scrollbar { display: none; }
+.filter-chip {
+  flex-shrink: 0;
+  padding: 6px 14px; border-radius: 20px;
+  font-size: 12px; cursor: pointer;
+  border: 1.5px solid var(--cream-dark);
+  background: var(--warm-white);
+  color: var(--ink-soft);
+  display: flex; align-items: center; gap: 4px;
+  transition: all 0.2s;
+}
+.filter-chip.active { background: var(--brown); color: #fff; border-color: var(--brown); }
+
+.place-list {
+  flex: 1; overflow-y: auto;
+  padding: 0 24px 80px;
+  display: flex; flex-direction: column; gap: 10px;
+  scrollbar-width: none;
+}
+.place-list::-webkit-scrollbar { display: none; }
+
+.place-card {
+  background: var(--warm-white);
+  border-radius: 16px; padding: 13px 14px;
+  border: 1px solid var(--cream-dark);
+  display: flex; gap: 12px;
+  cursor: pointer; transition: transform 0.15s;
+}
+.place-card:hover { transform: translateX(3px); }
+
+.place-thumb {
+  width: 60px; height: 60px;
+  border-radius: 13px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 26px;
+}
+.pt-1 { background: #F5EAE0; }
+.pt-2 { background: #E8F0E0; }
+.pt-3 { background: #E8EDF5; }
+
+.place-info { flex: 1; }
+.place-name { font-size: 14px; font-weight: 500; color: var(--ink); margin-bottom: 2px; }
+.place-addr { font-size: 11px; color: var(--ink-hint); font-weight: 300; margin-bottom: 6px; }
+.place-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+.place-tag { font-size: 10px; padding: 3px 8px; background: var(--cream); border-radius: 6px; color: var(--ink-soft); }
+.place-visited {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--terra-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; flex-shrink: 0; align-self: flex-start;
+  color: var(--terra-dark);
+}
+
+/* ========== BOTTOM NAV ========== */
+.bottom-nav {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 78px;
+  background: rgba(251,245,238,0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--cream-dark);
+  display: flex; align-items: center;
+  justify-content: space-around;
+  padding: 0 14px 14px;
+  z-index: 10;
+}
+.nav-item {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 4px;
+  cursor: pointer; padding: 7px 14px;
+  border-radius: 14px; transition: background 0.2s;
+}
+.nav-item:hover { background: var(--cream-mid); }
+.nav-icon { font-size: 20px; transition: transform 0.2s; }
+.nav-item.active .nav-icon { transform: scale(1.15); }
+.nav-label { font-size: 10px; color: var(--ink-hint); font-weight: 300; }
+.nav-item.active .nav-label { color: var(--terra); font-weight: 500; }
+.nav-fab {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, var(--terra), var(--amber-dark));
+  border-radius: 17px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 22px; color: #fff;
+  margin-top: -16px;
+  box-shadow: 0 5px 18px rgba(198,123,92,0.45);
+  transition: all 0.2s; flex-shrink: 0;
+}
+.nav-fab:hover { transform: scale(1.06) translateY(-2px); }
+
+/* ========== OVERLAY / BOTTOM SHEET ========== */
+.overlay {
+  display: none; position: absolute; inset: 0;
+  background: rgba(46,32,24,0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 20;
+  align-items: flex-end; justify-content: center;
+  padding: 0 14px 22px;
+  animation: fadeIn 0.22s ease;
+}
+.overlay.show { display: flex; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.bottom-sheet {
+  background: var(--warm-white);
+  border-radius: 26px 26px 22px 22px;
+  width: 100%; padding: 6px 0 22px;
+  max-height: 72%; overflow-y: auto;
+  animation: slideUp 0.28s cubic-bezier(0.2,0.8,0.4,1);
+  scrollbar-width: none;
+}
+.bottom-sheet::-webkit-scrollbar { display: none; }
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.sheet-handle {
+  width: 36px; height: 4px;
+  background: var(--cream-dark); border-radius: 2px;
+  margin: 10px auto 18px;
+}
+.sheet-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px; color: var(--ink); padding: 0 20px 3px;
+}
+.sheet-sub { font-size: 12px; color: var(--ink-hint); padding: 0 20px 14px; font-weight: 300; }
+
+.review-entry {
+  display: flex; gap: 11px; padding: 11px 20px;
+  border-bottom: 1px solid var(--cream-dark);
+}
+.review-avatar {
+  width: 34px; height: 34px; border-radius: 10px;
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 15px;
+}
+.review-text { font-size: 13px; color: var(--ink-soft); line-height: 1.55; flex: 1; font-weight: 300; }
+.review-meta { font-size: 10px; color: var(--ink-hint); margin-bottom: 3px; }
+
+.add-review-input {
+  margin: 14px 20px 0;
+  display: flex; gap: 9px; align-items: flex-end;
+}
+.add-review-input textarea {
+  flex: 1;
+  border: 1.5px solid var(--cream-dark);
+  border-radius: var(--r-md); padding: 10px 13px;
+  font-family: 'DM Sans', sans-serif; font-size: 13px;
+  color: var(--ink); background: var(--cream);
+  resize: none; outline: none; min-height: 58px;
+}
+.add-review-input textarea:focus { border-color: var(--terra); }
+.add-review-input button {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--terra), var(--amber-dark));
+  border: none; border-radius: 11px;
+  color: #fff; font-size: 16px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+
+</style>
+</head>
+<body>
+
+<div class="phone" id="app">
+  <div class="status-bar">
+    <span>9:41</span>
+    <span class="status-right">●●●●○ 🔋</span>
+  </div>
+
+  <!-- ===== PET SELECT SCREEN ===== -->
+  <div class="screen active" id="screen-petselect">
+    <div class="petselect-bg">
+      <div class="petselect-glow"></div>
+      <div class="petselect-header">
+        <div class="ps-tag">歡迎來到 Warmly ✦</div>
+        <h1>選擇你的毛孩</h1>
+        <p>牠會陪你記錄每一天的生活</p>
+      </div>
+
+      <div class="pet-grid">
+        <div class="pet-option" data-pet="cat" onclick="selectPet('cat')">
+          <div class="pet-preview">
+            <canvas id="preview-cat" width="80" height="80"></canvas>
+          </div>
+          <div class="pet-option-name">橘貓</div>
+          <div class="pet-option-trait">溫柔陪伴系</div>
+        </div>
+        <div class="pet-option" data-pet="dog" onclick="selectPet('dog')">
+          <div class="pet-preview">
+            <canvas id="preview-dog" width="80" height="80"></canvas>
+          </div>
+          <div class="pet-option-name">柴犬</div>
+          <div class="pet-option-trait">活力元氣系</div>
+        </div>
+        <div class="pet-option" data-pet="rabbit" onclick="selectPet('rabbit')">
+          <div class="pet-preview">
+            <canvas id="preview-rabbit" width="80" height="80"></canvas>
+          </div>
+          <div class="pet-option-name">白兔</div>
+          <div class="pet-option-trait">療癒治愈系</div>
+        </div>
+        <div class="pet-option" data-pet="hamster" onclick="selectPet('hamster')">
+          <div class="pet-preview">
+            <canvas id="preview-hamster" width="80" height="80"></canvas>
+          </div>
+          <div class="pet-option-name">倉鼠</div>
+          <div class="pet-option-trait">可愛萌萌系</div>
+        </div>
+      </div>
+
+      <div class="acc-section">
+        <div class="acc-title">選擇配件</div>
+        <div class="acc-row">
+          <div class="acc-item active" data-acc="none" onclick="selectAcc('none')">
+            <div class="acc-icon">✦</div>
+            <div class="acc-label">無</div>
+          </div>
+          <div class="acc-item" data-acc="hat" onclick="selectAcc('hat')">
+            <div class="acc-icon">🎩</div>
+            <div class="acc-label">帽子</div>
+          </div>
+          <div class="acc-item" data-acc="bow" onclick="selectAcc('bow')">
+            <div class="acc-icon">🎀</div>
+            <div class="acc-label">蝴蝶結</div>
+          </div>
+          <div class="acc-item" data-acc="flower" onclick="selectAcc('flower')">
+            <div class="acc-icon">🌸</div>
+            <div class="acc-label">花環</div>
+          </div>
+          <div class="acc-item" data-acc="glasses" onclick="selectAcc('glasses')">
+            <div class="acc-icon">🕶</div>
+            <div class="acc-label">墨鏡</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pet-name-row">
+        <input type="text" id="pet-name-input" class="pet-name-input" placeholder="幫牠取個名字..." maxlength="6">
+      </div>
+
+      <button class="btn-warm" onclick="confirmPet()">開始與牠的生活 →</button>
+    </div>
+  </div>
+
+  <!-- ===== TASK SCREEN ===== -->
+  <div class="screen" id="screen-task">
+    <div class="task-bg">
+      <div class="task-header">
+        <div class="date-chip" id="task-date">今天 · 2025年3月21日</div>
+        <h1>今日任務</h1>
+        <p id="task-pet-hint">完成任務，讓毛孩更快樂 🐾</p>
+      </div>
+
+      <div class="task-card" id="task-card"></div>
+
+      <div class="task-shuffle" onclick="shuffleTask()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+        換一個任務
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HOME SCREEN ===== -->
+  <div class="screen" id="screen-home">
+    <div class="home-scroll">
+      <div class="home-header">
+        <div class="greeting">
+          <span id="home-greeting-sub">早安，曉菁</span>
+          <span id="home-greeting-main">陪伴的第 <b>23</b> 天</span>
+        </div>
+        <div class="notif-btn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7A5C3E" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <div class="notif-dot"></div>
+        </div>
+      </div>
+
+      <div class="streak-bar">
+        <div class="streak-icon">🔥</div>
+        <div class="streak-text">
+          <div class="streak-num">7 天連續</div>
+          <div class="streak-label">保持節奏，很棒！</div>
+        </div>
+        <div class="streak-dots" id="streak-dots"></div>
+      </div>
+
+      <!-- PET ROOM -->
+      <div class="pet-room" id="pet-room">
+        <div class="room-glow"></div>
+        <div class="room-label">我的夥伴</div>
+        <div class="room-name" id="room-pet-name">小橘</div>
+        <div class="room-stage" id="room-pet-stage">心情值 ★★★☆☆</div>
+        <div class="room-stage" id="room-pet-mood"></div>
+
+        <div class="pet-stage-area">
+          <div class="room-shelf"></div>
+          <div class="room-rug"></div>
+          <canvas id="pet-canvas" width="200" height="180" class="pet-canvas-main"></canvas>
+        </div>
+      </div>
+
+      <div class="xp-row">
+        <span class="xp-label">快樂值</span>
+        <div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div>
+        <span class="xp-val">630 / 1000</span>
+      </div>
+
+      <!-- CUSTOMIZE BTN -->
+      <div class="customize-row">
+        <button class="btn-outline-warm" onclick="showScreen('petselect')">✦ 更換配件 / 寵物</button>
+      </div>
+
+      <div class="section-title">今日任務</div>
+      <div class="quick-grid">
+        <div class="quick-item" onclick="showScreen('task')">
+          <div class="quick-icon qi-1">📷</div>
+          <span>拍一張照</span>
+        </div>
+        <div class="quick-item" onclick="showScreen('task')">
+          <div class="quick-icon qi-2">✍️</div>
+          <span>文字記錄</span>
+        </div>
+        <div class="quick-item" onclick="showScreen('task')">
+          <div class="quick-icon qi-3">🌿</div>
+          <span>感恩日記</span>
+        </div>
+        <div class="quick-item" onclick="showScreen('task')">
+          <div class="quick-icon qi-4">💬</div>
+          <span>每日三言</span>
+        </div>
+      </div>
+
+      <div class="section-title">與牠的回憶</div>
+      <div class="memory-row" id="memory-row">
+        <div class="memory-card"><div class="memory-color mc-1">今天學會了放下一件小事</div><div class="memory-date">03/14</div></div>
+        <div class="memory-card"><div class="memory-color mc-2">陪媽媽吃了頓飯，很溫暖</div><div class="memory-date">03/12</div></div>
+        <div class="memory-card"><div class="memory-color mc-3">發現了一家安靜的咖啡廳</div><div class="memory-date">03/10</div></div>
+        <div class="memory-card"><div class="memory-color mc-4">今天的夕陽很美</div><div class="memory-date">03/08</div></div>
+        <div class="memory-card"><div class="memory-color mc-5">睡了個好覺，久違了</div><div class="memory-date">03/06</div></div>
+      </div>
+
+      <div style="height:90px;"></div>
+    </div>
+  </div>
+
+  <!-- ===== JOURNAL SCREEN ===== -->
+  <div class="screen" id="screen-journal">
+    <div class="journal-header">
+      <h2>我的日記本</h2>
+      <p>23 則記錄 · <span id="journal-pet-name">小橘</span>見證了每一刻</p>
+    </div>
+    <div class="month-tabs">
+      <div class="month-tab active" onclick="activateTab(this)">三月</div>
+      <div class="month-tab" onclick="activateTab(this)">二月</div>
+      <div class="month-tab" onclick="activateTab(this)">一月</div>
+      <div class="month-tab" onclick="activateTab(this)">十二月</div>
+    </div>
+    <div class="journal-entries">
+      <div class="journal-entry">
+        <div class="je-strip jc-1"></div>
+        <div class="je-body">
+          <div class="je-meta"><div class="je-date">03月21日 · 感恩日記</div><div class="je-tag">🌿 成長</div></div>
+          <div class="je-text">今天感謝的三件事：早晨的陽光灑在書桌上、同事主動幫我分擔了任務、還有那杯意外好喝的珍珠奶茶。</div>
+          <div class="je-footer"><div class="mood-chip">😌 平靜</div><span>· 快樂值 +15</span></div>
+        </div>
+      </div>
+      <div class="journal-entry">
+        <div class="je-strip jc-2"></div>
+        <div class="je-body">
+          <div class="je-meta"><div class="je-date">03月19日 · 每日三言</div><div class="je-tag">💬 反思</div></div>
+          <div class="je-text">今天學到：焦慮通常比事情本身更耗能。今天放下：對結果的過度控制。明天想做：早起十分鐘。</div>
+          <div class="je-footer"><div class="mood-chip">🤔 思考</div><span>· 快樂值 +20</span></div>
+        </div>
+      </div>
+      <div class="journal-entry">
+        <div class="je-strip jc-3"></div>
+        <div class="je-body">
+          <div class="je-meta"><div class="je-date">03月17日 · 照片記錄</div><div class="je-tag">📷 生活</div></div>
+          <div class="je-text">在公園坐了一個下午，什麼都沒做，卻覺得充了滿滿的電。樹葉的聲音比任何音樂都療癒。</div>
+          <div class="je-footer"><div class="mood-chip">🌤 放鬆</div><span>· 快樂值 +12</span></div>
+        </div>
+      </div>
+      <div class="journal-entry">
+        <div class="je-strip jc-4"></div>
+        <div class="je-body">
+          <div class="je-meta"><div class="je-date">03月14日 · 文字記錄</div><div class="je-tag">✍️ 心情</div></div>
+          <div class="je-text">今天有點低落，找不到原因。坐下來寫了幾行字，才發現是最近太少照顧自己了。</div>
+          <div class="je-footer"><div class="mood-chip">🌧 低潮</div><span>· 快樂值 +10</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MAP SCREEN ===== -->
+  <div class="screen" id="screen-map">
+    <div class="map-header">
+      <h2>探索地圖</h2>
+      <p>找一個地方，與自己相遇</p>
+    </div>
+    <div class="map-search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C0A898" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="搜尋地點、咖啡廳、公園...">
+    </div>
+    <div class="map-canvas">
+      <svg width="100%" height="240" viewBox="0 0 342 240" xmlns="http://www.w3.org/2000/svg">
+        <rect width="342" height="240" fill="#F5EDE4"/>
+        <rect x="20" y="20" width="80" height="55" rx="6" fill="#EDD9C8"/>
+        <rect x="120" y="20" width="60" height="40" rx="6" fill="#EDD9C8"/>
+        <rect x="200" y="20" width="120" height="70" rx="6" fill="#EDD9C8"/>
+        <rect x="20" y="100" width="50" height="80" rx="6" fill="#EDD9C8"/>
+        <rect x="90" y="90" width="90" height="60" rx="6" fill="#EDD9C8"/>
+        <rect x="200" y="110" width="60" height="50" rx="6" fill="#EDD9C8"/>
+        <rect x="280" y="110" width="50" height="80" rx="6" fill="#EDD9C8"/>
+        <line x1="110" y1="0" x2="110" y2="240" stroke="#E0CFC0" stroke-width="8"/>
+        <line x1="190" y1="0" x2="190" y2="240" stroke="#E0CFC0" stroke-width="8"/>
+        <line x1="270" y1="0" x2="270" y2="240" stroke="#E0CFC0" stroke-width="8"/>
+        <line x1="0" y1="80" x2="342" y2="80" stroke="#E0CFC0" stroke-width="8"/>
+        <line x1="0" y1="165" x2="342" y2="165" stroke="#E0CFC0" stroke-width="8"/>
+        <rect x="130" y="90" width="50" height="65" rx="8" fill="#D4C4A8" opacity="0.7"/>
+        <g transform="translate(58,58)"><circle cx="0" cy="0" r="12" fill="#C67B5C" stroke="#fff" stroke-width="2"/><text x="0" y="4" text-anchor="middle" font-size="10" fill="#fff">☕</text></g>
+        <g transform="translate(155,128)"><circle cx="0" cy="0" r="12" fill="#A07050" stroke="#fff" stroke-width="2"/><text x="0" y="4" text-anchor="middle" font-size="10" fill="#fff">🌳</text></g>
+        <g transform="translate(230,58)"><circle cx="0" cy="0" r="12" fill="#D4955A" stroke="#fff" stroke-width="2"/><text x="0" y="4" text-anchor="middle" font-size="10" fill="#fff">🍜</text></g>
+        <g transform="translate(300,140)"><circle cx="0" cy="0" r="12" fill="#8A7060" stroke="#fff" stroke-width="2"/><text x="0" y="4" text-anchor="middle" font-size="10" fill="#fff">📚</text></g>
+        <circle cx="155" cy="200" r="8" fill="#C67B5C" opacity="0.9"/>
+        <circle cx="155" cy="200" r="14" fill="#C67B5C" opacity="0.2"/>
+      </svg>
+    </div>
+    <div class="map-filter-row">
+      <div class="filter-chip active" onclick="activateChip(this)">全部</div>
+      <div class="filter-chip" onclick="activateChip(this)">☕ 咖啡廳</div>
+      <div class="filter-chip" onclick="activateChip(this)">🌳 公園</div>
+      <div class="filter-chip" onclick="activateChip(this)">🍜 餐廳</div>
+      <div class="filter-chip" onclick="activateChip(this)">📚 書店</div>
+    </div>
+    <div class="place-list">
+      <div class="place-card" onclick="showReview('cafe')">
+        <div class="place-thumb pt-1">☕</div>
+        <div class="place-info">
+          <div class="place-name">暖日咖啡 · Soleil</div>
+          <div class="place-addr">大安區和平東路 245 號</div>
+          <div class="place-tags"><div class="place-tag">安靜</div><div class="place-tag">有暖燈</div><div class="place-tag">適合獨處</div></div>
+        </div>
+        <div class="place-visited">✓</div>
+      </div>
+      <div class="place-card" onclick="showReview('park')">
+        <div class="place-thumb pt-2">🌳</div>
+        <div class="place-info">
+          <div class="place-name">大安森林公園</div>
+          <div class="place-addr">大安區新生南路二段</div>
+          <div class="place-tags"><div class="place-tag">散步</div><div class="place-tag">自然療癒</div><div class="place-tag">免費</div></div>
+        </div>
+        <div class="place-visited">✓</div>
+      </div>
+      <div class="place-card" onclick="showReview('book')">
+        <div class="place-thumb pt-3">📚</div>
+        <div class="place-info">
+          <div class="place-name">誠品書店 · 信義旗艦</div>
+          <div class="place-addr">信義區松高路 11 號</div>
+          <div class="place-tags"><div class="place-tag">文青</div><div class="place-tag">靜心</div><div class="place-tag">可久待</div></div>
+        </div>
+        <div style="width:24px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav" id="bottom-nav" style="display:none;">
+    <div class="nav-item active" id="nav-home" onclick="showScreen('home')">
+      <div class="nav-icon">🏡</div>
+      <div class="nav-label">小窩</div>
+    </div>
+    <div class="nav-item" id="nav-journal" onclick="showScreen('journal')">
+      <div class="nav-icon">📒</div>
+      <div class="nav-label">日記</div>
+    </div>
+    <div class="nav-fab" onclick="showScreen('task')">✦</div>
+    <div class="nav-item" id="nav-map" onclick="showScreen('map')">
+      <div class="nav-icon">🗺</div>
+      <div class="nav-label">地圖</div>
+    </div>
+    <div class="nav-item" id="nav-me">
+      <div class="nav-icon">🐾</div>
+      <div class="nav-label">我</div>
+    </div>
+  </div>
+
+  <!-- REVIEW OVERLAY -->
+  <div class="overlay" id="review-overlay" onclick="closeOverlay(event)">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title" id="review-title">暖日咖啡 · Soleil</div>
+      <div class="sheet-sub" id="review-sub">📍 大安區 · 已打卡 1 次</div>
+      <div class="review-entry">
+        <div class="review-avatar" style="background:#FDEBD0;">🧘</div>
+        <div><div class="review-meta">曉菁 · 03/17</div><div class="review-text">坐在靠窗的位置寫日記，外面下著細雨，燈光很暖。</div></div>
+      </div>
+      <div class="review-entry">
+        <div class="review-avatar" style="background:#FAEBD2;">🌷</div>
+        <div><div class="review-meta">luna · 03/15</div><div class="review-text">老闆會放很輕柔的音樂，適合一個人來充電。</div></div>
+      </div>
+      <div class="add-review-input">
+        <textarea placeholder="寫下你在這裡的感受..."></textarea>
+        <button onclick="submitReview()">↑</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================
+   WARMLY — app.js
+   寵物繪製、任務邏輯、頁面切換
+   ============================================ */
+
+// ========== STATE ==========
+const state = {
+  selectedPet: 'cat',
+  selectedAcc: 'none',
+  petName: '小橘',
+  currentTask: 0,
+  photoTaken: false,
+  xp: 630
+};
+
+// ========== PET DRAWING ENGINE ==========
+const PetDrawer = {
+  // 底色 map
+  colors: {
+    cat:     { body: '#E8A870', belly: '#F5D4B0', outline: '#B07040', ear: '#E89060', nose: '#E07878', eye: '#3A2810' },
+    dog:     { body: '#D4A060', belly: '#F0D090', outline: '#A07030', ear: '#C89050', nose: '#3A2810', eye: '#3A2810' },
+    rabbit:  { body: '#F0E8E0', belly: '#FFF8F2', outline: '#C0A898', ear: '#F0C0C0', nose: '#E07878', eye: '#3A2810' },
+    hamster: { body: '#D4907A', belly: '#F0C4A8', outline: '#A06048', ear: '#E0A090', nose: '#C06060', eye: '#3A2810' }
+  },
+
+  draw(canvas, petType, acc, size) {
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    const c = this.colors[petType];
+    const s = size || 1;
+
+    ctx.save();
+    ctx.translate(w / 2, h / 2);
+    ctx.scale(s, s);
+
+    switch (petType) {
+      case 'cat':    this.drawCat(ctx, c, acc); break;
+      case 'dog':    this.drawDog(ctx, c, acc); break;
+      case 'rabbit': this.drawRabbit(ctx, c, acc); break;
+      case 'hamster':this.drawHamster(ctx, c, acc); break;
+    }
+    ctx.restore();
+  },
+
+  // 工具函數
+  fillCircle(ctx, x, y, r, color) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = color; ctx.fill();
+  },
+  strokeCircle(ctx, x, y, r, color, lw) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.strokeStyle = color; ctx.lineWidth = lw || 1.5; ctx.stroke();
+  },
+  fillRoundRect(ctx, x, y, w, h, r, color) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+    ctx.fillStyle = color; ctx.fill();
+  },
+
+  drawAcc(ctx, acc, headY) {
+    if (acc === 'hat') {
+      // 帽子
+      ctx.fillStyle = '#3A2810';
+      this.fillRoundRect(ctx, -18, headY - 34, 36, 8, 3, '#3A2810');
+      this.fillRoundRect(ctx, -11, headY - 54, 22, 22, 4, '#3A2810');
+      ctx.fillStyle = '#C67B5C';
+      this.fillRoundRect(ctx, -12, headY - 34, 24, 4, 2, '#C67B5C');
+    } else if (acc === 'bow') {
+      // 蝴蝶結
+      ctx.fillStyle = '#E87878';
+      ctx.beginPath(); ctx.moveTo(0, headY - 36);
+      ctx.bezierCurveTo(-16, headY - 46, -22, headY - 32, 0, headY - 36);
+      ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, headY - 36);
+      ctx.bezierCurveTo(16, headY - 46, 22, headY - 32, 0, headY - 36);
+      ctx.fill();
+      this.fillCircle(ctx, 0, headY - 36, 4, '#C04040');
+    } else if (acc === 'flower') {
+      // 花環
+      const petals = ['#E8A870','#E87878','#F0D080','#A8D870','#80C8E8'];
+      for (let i = 0; i < 5; i++) {
+        const angle = (i / 5) * Math.PI * 2 - Math.PI / 2;
+        const px = Math.cos(angle) * 18;
+        const py = (headY - 20) + Math.sin(angle) * 6;
+        this.fillCircle(ctx, px, py, 5, petals[i]);
+      }
+      this.fillCircle(ctx, 0, headY - 20, 4, '#F0D080');
+    } else if (acc === 'glasses') {
+      // 墨鏡
+      ctx.strokeStyle = '#3A2810'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(-10, headY + 2, 7, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(50,50,80,0.6)'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(10, headY + 2, 7, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-3, headY + 2); ctx.lineTo(3, headY + 2);
+      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-24, headY); ctx.lineTo(-17, headY + 2);
+      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(17, headY + 2); ctx.lineTo(24, headY);
+      ctx.stroke();
+    }
+  },
+
+  drawCat(ctx, c, acc) {
+    // 身體
+    this.fillCircle(ctx, 0, 14, 22, c.body);
+    this.fillCircle(ctx, 0, 16, 16, c.belly);
+    // 尾巴
+    ctx.beginPath(); ctx.moveTo(18, 22);
+    ctx.bezierCurveTo(36, 14, 40, -4, 28, -10);
+    ctx.strokeStyle = c.body; ctx.lineWidth = 7; ctx.stroke();
+    // 耳朵
+    ctx.beginPath(); ctx.moveTo(-18, -18); ctx.lineTo(-28, -34); ctx.lineTo(-8, -24); ctx.closePath();
+    ctx.fillStyle = c.ear; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(18, -18); ctx.lineTo(28, -34); ctx.lineTo(8, -24); ctx.closePath();
+    ctx.fill();
+    // 內耳
+    ctx.beginPath(); ctx.moveTo(-17, -20); ctx.lineTo(-24, -30); ctx.lineTo(-10, -24); ctx.closePath();
+    ctx.fillStyle = '#F0B090'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(17, -20); ctx.lineTo(24, -30); ctx.lineTo(10, -24); ctx.closePath();
+    ctx.fill();
+    // 頭
+    this.fillCircle(ctx, 0, -16, 22, c.body);
+    // 臉
+    this.fillCircle(ctx, -7, -14, 4.5, c.eye);
+    this.fillCircle(ctx, 7, -14, 4.5, c.eye);
+    this.fillCircle(ctx, -6, -13, 2, '#fff');
+    this.fillCircle(ctx, 8, -13, 2, '#fff');
+    this.fillCircle(ctx, 0, -8, 3.5, c.nose);
+    // 鬍鬚
+    ctx.strokeStyle = '#A08060'; ctx.lineWidth = 1;
+    for (let sign of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(sign * 4, -7); ctx.lineTo(sign * 20, -9); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(sign * 4, -7); ctx.lineTo(sign * 20, -4); ctx.stroke();
+    }
+    // 配件
+    this.drawAcc(ctx, acc, -32);
+  },
+
+  drawDog(ctx, c, acc) {
+    // 身體
+    this.fillCircle(ctx, 0, 14, 22, c.body);
+    this.fillCircle(ctx, 0, 16, 14, c.belly);
+    // 尾巴（搖尾）
+    ctx.beginPath(); ctx.moveTo(20, 10);
+    ctx.bezierCurveTo(34, 0, 38, -14, 30, -18);
+    ctx.strokeStyle = c.body; ctx.lineWidth = 8; ctx.stroke();
+    // 耳朵（下垂）
+    this.fillRoundRect(ctx, -28, -16, 14, 22, 7, c.ear);
+    this.fillRoundRect(ctx, 14, -16, 14, 22, 7, c.ear);
+    // 頭
+    this.fillCircle(ctx, 0, -14, 22, c.body);
+    // 口鼻
+    this.fillRoundRect(ctx, -10, -12, 20, 14, 8, c.belly);
+    this.fillCircle(ctx, 0, -8, 5, c.nose);
+    // 眼
+    this.fillCircle(ctx, -8, -18, 4.5, c.eye);
+    this.fillCircle(ctx, 8, -18, 4.5, c.eye);
+    this.fillCircle(ctx, -7, -17, 2, '#fff');
+    this.fillCircle(ctx, 9, -17, 2, '#fff');
+    // 配件
+    this.drawAcc(ctx, acc, -32);
+  },
+
+  drawRabbit(ctx, c, acc) {
+    // 身體
+    this.fillCircle(ctx, 0, 16, 20, c.body);
+    this.fillCircle(ctx, 0, 18, 12, c.belly);
+    // 長耳朵
+    this.fillRoundRect(ctx, -16, -48, 10, 34, 5, c.body);
+    this.fillRoundRect(ctx, 6, -48, 10, 34, 5, c.body);
+    this.fillRoundRect(ctx, -13, -46, 4, 28, 3, c.ear);
+    this.fillRoundRect(ctx, 9, -46, 4, 28, 3, c.ear);
+    // 頭
+    this.fillCircle(ctx, 0, -14, 20, c.body);
+    // 臉
+    this.fillCircle(ctx, -6, -16, 4, c.eye);
+    this.fillCircle(ctx, 6, -16, 4, c.eye);
+    this.fillCircle(ctx, -5, -15, 1.8, '#fff');
+    this.fillCircle(ctx, 7, -15, 1.8, '#fff');
+    this.fillCircle(ctx, 0, -9, 3, c.nose);
+    // 鬍鬚
+    ctx.strokeStyle = '#D0C0B0'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(-2, -8); ctx.lineTo(-16, -10); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(2, -8); ctx.lineTo(16, -10); ctx.stroke();
+    // 配件
+    this.drawAcc(ctx, acc, -46);
+  },
+
+  drawHamster(ctx, c, acc) {
+    // 胖身體
+    this.fillCircle(ctx, 0, 18, 20, c.body);
+    this.fillCircle(ctx, 0, 20, 14, c.belly);
+    // 圓頰（倉鼠特徵）
+    this.fillCircle(ctx, -20, -8, 12, c.belly);
+    this.fillCircle(ctx, 20, -8, 12, c.belly);
+    // 頭（大圓）
+    this.fillCircle(ctx, 0, -12, 22, c.body);
+    // 臉
+    this.fillCircle(ctx, -7, -14, 4, c.eye);
+    this.fillCircle(ctx, 7, -14, 4, c.eye);
+    this.fillCircle(ctx, -6, -13, 1.8, '#fff');
+    this.fillCircle(ctx, 8, -13, 1.8, '#fff');
+    this.fillCircle(ctx, 0, -7, 3.5, c.nose);
+    // 小耳
+    this.fillCircle(ctx, -16, -28, 7, c.ear);
+    this.fillCircle(ctx, 16, -28, 7, c.ear);
+    this.fillCircle(ctx, -16, -28, 4, '#F0B0A0');
+    this.fillCircle(ctx, 16, -28, 4, '#F0B0A0');
+    // 配件
+    this.drawAcc(ctx, acc, -30);
+  }
+};
+
+// ========== TASKS ==========
+const tasks = [
+  {
+    type: '📷 拍照任務',
+    title: '拍下今天讓你停下來的畫面',
+    desc: '不需要完美。可能是一片落葉、一個表情、窗外的天空。讓直覺引導你的鏡頭。',
+    mode: 'photo'
+  },
+  {
+    type: '✍️ 文字記錄',
+    title: '描述現在的自己，像在寫給陌生人',
+    desc: '假設一個完全不認識你的人讀到這段話。你希望他理解你今天的什麼？',
+    mode: 'text'
+  },
+  {
+    type: '🌿 感恩日記',
+    title: '今天有什麼讓你想說「謝謝」？',
+    desc: '可以很小：一杯溫水、一個眼神。三件事，不用多。',
+    mode: 'gratitude'
+  },
+  {
+    type: '💬 每日三言',
+    title: '今天學到了什麼？放下了什麼？',
+    desc: '三句話：今天學到____、今天放下____、明天我想____。讓牠陪你整理思緒。',
+    mode: 'three'
+  }
+];
+
+// ========== REVIEW DATA ==========
+const reviewData = {
+  cafe: { name: '暖日咖啡 · Soleil', sub: '📍 大安區 · 已打卡 1 次 · 快樂值 +25' },
+  park: { name: '大安森林公園', sub: '📍 大安區 · 已打卡 2 次 · 快樂值 +20' },
+  book: { name: '誠品書店 · 信義旗艦', sub: '📍 信義區 · 尚未打卡' }
+};
+
+// ========== PET SELECTION ==========
+function selectPet(type) {
+  state.selectedPet = type;
+  document.querySelectorAll('.pet-option').forEach(el => {
+    el.classList.toggle('selected', el.dataset.pet === type);
+  });
+  // 重繪大圖預覽
+  redrawAllPreviews();
+}
+
+function selectAcc(acc) {
+  state.selectedAcc = acc;
+  document.querySelectorAll('.acc-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.acc === acc);
+  });
+  redrawAllPreviews();
+}
+
+function redrawAllPreviews() {
+  ['cat','dog','rabbit','hamster'].forEach(type => {
+    const c = document.getElementById('preview-' + type);
+    if (c) PetDrawer.draw(c, type, type === state.selectedPet ? state.selectedAcc : 'none', 0.78);
+  });
+}
+
+function confirmPet() {
+  const nameInput = document.getElementById('pet-name-input');
+  if (nameInput.value.trim()) state.petName = nameInput.value.trim();
+  updatePetUI();
+  showScreen('task');
+}
+
+function updatePetUI() {
+  // 更新名字
+  document.getElementById('room-pet-name').textContent = state.petName;
+  document.getElementById('journal-pet-name').textContent = state.petName;
+  document.getElementById('task-pet-hint').textContent = `完成任務，讓${state.petName}更快樂 🐾`;
+
+  // 繪製主頁大寵物
+  const mainCanvas = document.getElementById('pet-canvas');
+  if (mainCanvas) PetDrawer.draw(mainCanvas, state.selectedPet, state.selectedAcc, 1.8);
+
+  // 心情
+  const moods = { cat: '溫柔陪伴中...', dog: '搖著尾巴等你！', rabbit: '靜靜療癒著你', hamster: '圓滾滾的關心' };
+  document.getElementById('room-pet-stage').textContent = moods[state.selectedPet] || '';
+}
+
+// ========== TASK RENDERING ==========
+function renderTask() {
+  const t = tasks[state.currentTask];
+  const card = document.getElementById('task-card');
+
+  let inputHtml = '';
+  if (t.mode === 'photo') {
+    inputHtml = state.photoTaken
+      ? `<div class="photo-preview-area">🐾</div>`
+      : `<div class="task-photo-btn" onclick="takePhoto()">
+           <div class="task-photo-icon">
+             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#A05840" stroke-width="2">
+               <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+               <circle cx="12" cy="13" r="4"/>
+             </svg>
+           </div>
+           點此拍一張照片
+         </div>`;
+  } else if (t.mode === 'gratitude') {
+    inputHtml = `
+      <div class="gratitude-item"><div class="gratitude-num">1</div><input type="text" placeholder="今天感謝..."></div>
+      <div class="gratitude-item"><div class="gratitude-num">2</div><input type="text" placeholder="今天感謝..."></div>
+      <div class="gratitude-item" style="margin-bottom:14px;"><div class="gratitude-num">3</div><input type="text" placeholder="今天感謝..."></div>
+    `;
+  } else {
+    const placeholder = t.mode === 'three' ? '今天學到了...' : '開始寫吧...';
+    inputHtml = `<textarea class="task-input-area" placeholder="${placeholder}" rows="4"></textarea>`;
+  }
+
+  card.innerHTML = `
+    <div class="task-type-badge"><span class="dot"></span>${t.type}</div>
+    <h2>${t.title}</h2>
+    <p class="task-desc">${t.desc}</p>
+    ${inputHtml}
+    <button class="task-btn-complete" onclick="completeTask()">完成任務，讓${state.petName}更快樂 🐾</button>
+  `;
+}
+
+function takePhoto() {
+  state.photoTaken = true;
+  renderTask();
+}
+
+function shuffleTask() {
+  state.photoTaken = false;
+  state.currentTask = (state.currentTask + 1) % tasks.length;
+  const card = document.getElementById('task-card');
+  card.style.opacity = '0';
+  card.style.transform = 'translateY(10px)';
+  setTimeout(() => {
+    renderTask();
+    card.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+    card.style.opacity = '1';
+    card.style.transform = 'translateY(0)';
+  }, 80);
+}
+
+function completeTask() {
+  state.xp = Math.min(1000, state.xp + 40);
+  const fill = document.getElementById('xp-fill');
+  if (fill) fill.style.width = (state.xp / 10) + '%';
+  showScreen('home');
+}
+
+// ========== SCREEN NAVIGATION ==========
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+
+  const nav = document.getElementById('bottom-nav');
+  nav.style.display = (name === 'task' || name === 'petselect') ? 'none' : 'flex';
+
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const map = { home: 'nav-home', journal: 'nav-journal', map: 'nav-map' };
+  if (map[name]) document.getElementById(map[name]).classList.add('active');
+
+  if (name === 'home') updatePetUI();
+}
+
+// ========== MAP & REVIEWS ==========
+function showReview(id) {
+  const data = reviewData[id];
+  if (data) {
+    document.getElementById('review-title').textContent = data.name;
+    document.getElementById('review-sub').textContent = data.sub;
+  }
+  document.getElementById('review-overlay').classList.add('show');
+}
+
+function closeOverlay(e) {
+  if (e.target === document.getElementById('review-overlay')) {
+    document.getElementById('review-overlay').classList.remove('show');
+  }
+}
+
+function submitReview() {
+  const ta = document.querySelector('#review-overlay textarea');
+  if (ta && ta.value.trim()) {
+    ta.value = '';
+    document.getElementById('review-overlay').classList.remove('show');
+  }
+}
+
+function activateTab(el) {
+  document.querySelectorAll('.month-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function activateChip(el) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ========== STREAK DOTS ==========
+function renderStreakDots() {
+  const container = document.getElementById('streak-dots');
+  if (!container) return;
+  container.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const d = document.createElement('div');
+    d.className = 'streak-dot done';
+    container.appendChild(d);
+  }
+}
+
+// ========== INIT ==========
+window.addEventListener('DOMContentLoaded', () => {
+  // 繪製選擇頁預覽
+  redrawAllPreviews();
+  // 預設選中第一個
+  document.querySelector('.pet-option[data-pet="cat"]').classList.add('selected');
+  // 任務
+  renderTask();
+  // 連續天數
+  renderStreakDots();
+  // 更新日期
+  const d = new Date();
+  const dateStr = `今天 · ${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+  const dateEl = document.getElementById('task-date');
+  if (dateEl) dateEl.textContent = dateStr;
+});
+
+</script>
+</body>
+</html>
